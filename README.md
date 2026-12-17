@@ -1,5 +1,7 @@
 # Sunwai
 
+![CI](https://github.com/YashNagar-06/Sunwai/actions/workflows/ci.yml/badge.svg)
+
 A campus anti-ragging complaint platform for AITR (Acropolis Institute of Technology and Research).
 
 > **Status:** Under active development. Not deployed. No real student data is used.
