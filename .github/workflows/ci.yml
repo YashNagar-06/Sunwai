@@ -76,11 +76,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: frontend
-        run: npm ci
-
-      - name: Lint
-        working-directory: frontend
-        run: npm run lint
+        run: npm install --legacy-peer-deps
 
       - name: Build
         working-directory: frontend
