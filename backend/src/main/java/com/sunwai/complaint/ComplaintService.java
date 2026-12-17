@@ -5,9 +5,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.Year;
-import java.util.Random;
 import java.util.UUID;
 
 @Service
@@ -17,7 +17,7 @@ public class ComplaintService {
     private final ComplaintStatusHistoryRepository historyRepository;
     private final EncryptionService encryptionService;
     private final BCryptPasswordEncoder passwordEncoder;
-    private final Random random = new Random();
+    private final SecureRandom random = new SecureRandom();
 
     public ComplaintService(ComplaintRepository complaintRepository,
                             ComplaintStatusHistoryRepository historyRepository,
@@ -38,20 +38,21 @@ public class ComplaintService {
             }
         }
 
-        // Generate reference number: SUN-YYYY-NNNN-XXX
+        // Generate reference number: SUN-YYYY-XXXXXXXX
+        // Suffix is 8 SecureRandom uppercase chars (26^8 ≈ 208 billion) — not guessable.
+        // We do NOT use complaintRepository.count() because concurrent submissions can
+        // produce the same seq, causing a DB unique-constraint failure.
         String year = String.valueOf(Year.now().getValue());
-        long count = complaintRepository.count() + 1;
-        String seq = String.format("%04d", count);
-        String suffix = randomUppercase(3);
-        String referenceNo = "SUN-" + year + "-" + seq + "-" + suffix;
+        String suffix = randomUppercase(8);
+        String referenceNo = "SUN-" + year + "-" + suffix;
 
         // Generate Status Code (long random, stored hashed, shown ONCE)
         String statusCode = UUID.randomUUID().toString().replace("-", "") + randomUppercase(8);
 
-        // PIN from request (6+ digits) or generated
+        // PIN from request (6+ chars) or generated with SecureRandom
         String pin = (req.chamberPin() != null && req.chamberPin().length() >= 6)
                 ? req.chamberPin()
-                : String.format("%06d", random.nextInt(999999));
+                : String.format("%06d", random.nextInt(1_000_000));
 
         // Build complaint — encrypt all sensitive fields
         Complaint complaint = new Complaint();
@@ -61,7 +62,7 @@ public class ComplaintService {
         complaint.setCategory(req.category());
         complaint.setLocation(req.location());
         complaint.setStatus("RECEIVED");
-        complaint.setHodVisible(req.hodVisible());
+        complaint.setHodVisible(false); // only staff can escalate to HOD — not the reporter
         complaint.setConsentAt(Instant.now());
         complaint.setStatusCodeHash(passwordEncoder.encode(statusCode));
         complaint.setPinHash(passwordEncoder.encode(pin));

@@ -1,13 +1,12 @@
 package com.sunwai.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 /**
  * Typed wrapper for the sunwai.* entries in application.yml.
  * All values come from environment variables — never hardcoded.
+ * Registered via @EnableConfigurationProperties in SunwaiApplication.
  */
-@Component
 @ConfigurationProperties(prefix = "sunwai")
 public class AppProperties {
 
@@ -29,7 +28,10 @@ public class AppProperties {
         public String getAllowedOrigins() { return allowedOrigins; }
         public void setAllowedOrigins(String allowedOrigins) { this.allowedOrigins = allowedOrigins; }
         public String[] getAllowedOriginsArray() {
-            return allowedOrigins.split(",");
+            return java.util.Arrays.stream(allowedOrigins.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .toArray(String[]::new);
         }
     }
 

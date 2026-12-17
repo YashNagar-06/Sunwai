@@ -26,6 +26,12 @@ spring:
 
 server:
   port: 8080
+  servlet:
+    session:
+      cookie:
+        same-site: strict
+        http-only: true
+        secure: false   # set to true in production behind HTTPS; override via SERVER_SESSION_SECURE env var
 
 # Actuator — only health endpoint exposed
 management:
