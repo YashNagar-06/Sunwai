@@ -32,20 +32,21 @@ jobs:
       DB_NAME: sunwai
       DB_USERNAME: sunwai_user
       DB_PASSWORD: ci_password
-      SESSION_SECRET: ci_session_secret_not_real
+      SESSION_SECRET: ci_session_secret_not_real_32chars_x
       ENCRYPTION_KEY: Y2lfa2V5X25vdF9yZWFsX2RvX25vdF91c2VfaW5fcHJvZA==
       CORS_ALLOWED_ORIGINS: http://localhost:5173
       LOCKOUT_MINUTES: 15
-      SEED_ARC1: ci_arc1
-      SEED_ARC2: ci_arc2
-      SEED_ARC3: ci_arc3
-      SEED_ARC4: ci_arc4
-      SEED_ARC5: ci_arc5
-      SEED_HOD1: ci_hod1
-      SEED_HOD2: ci_hod2
-      SEED_HOD3: ci_hod3
-      SEED_HOD4: ci_hod4
-      SEED_ADMIN: ci_admin
+      SEED_ARC1: ci_arc1_pass
+      SEED_ARC2: ci_arc2_pass
+      SEED_ARC3: ci_arc3_pass
+      SEED_ARC4: ci_arc4_pass
+      SEED_ARC5: ci_arc5_pass
+      SEED_HOD1: ci_hod1_pass
+      SEED_HOD2: ci_hod2_pass
+      SEED_HOD3: ci_hod3_pass
+      SEED_HOD4: ci_hod4_pass
+      SEED_ADMIN: ci_admin_pass
+      SPRING_PROFILES_ACTIVE: test
 
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +60,7 @@ jobs:
 
       - name: Run backend tests
         working-directory: backend
-        run: mvn -B test -Dspring.profiles.active=test
+        run: mvn -B test
 
   frontend:
     name: Frontend — Node 20
@@ -72,12 +73,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         working-directory: frontend
-        run: npm ci
+        run: npm install
 
       - name: Lint
         working-directory: frontend
