@@ -1,8 +1,8 @@
 package com.sunwai.complaint;
 
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,16 +16,14 @@ public class ComplaintController {
 
     public ComplaintController(ComplaintService complaintService,
                                ComplaintRepository complaintRepository) {
-        this.complaintService = complaintService;
+        this.complaintService    = complaintService;
         this.complaintRepository = complaintRepository;
     }
 
-    /** Submit complaint — requires guest session. */
+    /** Submit complaint — public endpoint, no session required. */
     @PostMapping("/api/complaints")
-    public ResponseEntity<?> submit(@Valid @RequestBody SubmitComplaintRequest req,
-                                    HttpSession session) {
-        // Institution ID defaults to 1 (AITR) for now
-        Long institutionId = 1L;
+    public ResponseEntity<?> submit(@Valid @RequestBody SubmitComplaintRequest req) {
+        Long institutionId = 1L; // AITR default
         try {
             ComplaintReceiptResponse receipt = complaintService.submit(req, institutionId);
             return ResponseEntity.status(201).body(receipt);
@@ -34,7 +32,7 @@ public class ComplaintController {
         }
     }
 
-    /** Track a complaint — returns status and timestamp ONLY. */
+    /** Track a complaint — returns status and timestamp ONLY. Public endpoint. */
     @PostMapping("/api/track")
     public ResponseEntity<?> track(@Valid @RequestBody TrackRequest req) {
         try {
@@ -45,37 +43,53 @@ public class ComplaintController {
         }
     }
 
-    /** Committee complaint list — reference, category, status, date ONLY. No encrypted content. */
+    /**
+     * Committee complaint list — reference, category, status, date ONLY.
+     * No encrypted content is ever returned here.
+     * Enforced at two layers: SecurityConfig + @PreAuthorize.
+     */
     @GetMapping("/api/committee/complaints")
+    @PreAuthorize("hasAuthority('COMMITTEE')")
     public ResponseEntity<?> listComplaints() {
-        List<Map<String, Object>> safe = complaintRepository.findAllByOrderByCreatedAtDesc()
-            .stream()
-            .map(c -> Map.of(
-                "id",          c.getId(),
-                "referenceNo", c.getReferenceNo(),
-                "kind",        c.getKind(),
-                "category",    c.getCategory(),
-                "status",      c.getStatus(),
-                "createdAt",   c.getCreatedAt().toString(),
-                "hodVisible",  c.isHodVisible()
-            ))
-            .toList();
+        List<Map<String, Object>> safe = complaintRepository
+                .findAllByOrderByCreatedAtDesc()
+                .stream()
+                .map(c -> {
+                    Map<String, Object> m = new java.util.LinkedHashMap<>();
+                    m.put("id",         c.getId());
+                    m.put("referenceNo",c.getReferenceNo());
+                    m.put("kind",       c.getKind());
+                    m.put("category",   c.getCategory());
+                    m.put("status",     c.getStatus());
+                    m.put("createdAt",  c.getCreatedAt().toString());
+                    m.put("hodVisible", c.isHodVisible());
+                    return m;
+                })
+                .toList();
         return ResponseEntity.ok(safe);
     }
 
-    /** HOD complaint list — escalated or hod_visible ONLY. No encrypted content. */
+    /**
+     * HOD complaint list — escalated or hod_visible cases ONLY.
+     * No encrypted content is ever returned here.
+     * Enforced at two layers: SecurityConfig + @PreAuthorize.
+     */
     @GetMapping("/api/hod/complaints")
+    @PreAuthorize("hasAuthority('HOD')")
     public ResponseEntity<?> listHodComplaints() {
-        List<Map<String, Object>> safe = complaintRepository.findEscalatedOrHodVisible()
-            .stream()
-            .map(c -> Map.of(
-                "id",          c.getId(),
-                "referenceNo", c.getReferenceNo(),
-                "category",    c.getCategory(),
-                "status",      c.getStatus(),
-                "createdAt",   c.getCreatedAt().toString()
-            ))
-            .toList();
+        List<Map<String, Object>> safe = complaintRepository
+                .findEscalatedOrHodVisible()
+                .stream()
+                .map(c -> {
+                    Map<String, Object> m = new java.util.LinkedHashMap<>();
+                    m.put("id",        c.getId());
+                    m.put("referenceNo",c.getReferenceNo());
+                    m.put("category",  c.getCategory());
+                    m.put("status",    c.getStatus());
+                    m.put("createdAt", c.getCreatedAt().toString());
+                    return m;
+                })
+                .toList();
         return ResponseEntity.ok(safe);
     }
 }

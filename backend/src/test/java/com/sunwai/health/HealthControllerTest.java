@@ -37,7 +37,9 @@ class HealthControllerTest {
 
     @Test
     void unknownEndpointIsDenied() throws Exception {
+        // Anonymous requests to unknown endpoints get 401 (not authenticated)
+        // because the authenticationEntryPoint returns 401 for all unauthenticated requests
         mockMvc.perform(get("/api/unknown"))
-               .andExpect(status().isForbidden());
+               .andExpect(status().isUnauthorized());
     }
 }

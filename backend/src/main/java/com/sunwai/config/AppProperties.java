@@ -1,13 +1,12 @@
 package com.sunwai.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 /**
  * Typed wrapper for the sunwai.* entries in application.yml.
  * All values come from environment variables — never hardcoded.
+ * Registered via @EnableConfigurationProperties in SunwaiApplication.
  */
-@Component
 @ConfigurationProperties(prefix = "sunwai")
 public class AppProperties {
 
