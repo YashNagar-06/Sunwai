@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  backend:
+    name: Backend — Java 21 / Maven
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: sunwai
+          POSTGRES_USER: sunwai_user
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: sunwai
+      DB_USERNAME: sunwai_user
+      DB_PASSWORD: ci_password
+      SESSION_SECRET: ci_session_secret_not_real_32chars_x
+      ENCRYPTION_KEY: Y2lfa2V5X25vdF9yZWFsX2RvX25vdF91c2VfaW5fcHJvZA==
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+      LOCKOUT_MINUTES: 15
+      SEED_ARC1: ci_arc1_pass
+      SEED_ARC2: ci_arc2_pass
+      SEED_ARC3: ci_arc3_pass
+      SEED_ARC4: ci_arc4_pass
+      SEED_ARC5: ci_arc5_pass
+      SEED_HOD1: ci_hod1_pass
+      SEED_HOD2: ci_hod2_pass
+      SEED_HOD3: ci_hod3_pass
+      SEED_HOD4: ci_hod4_pass
+      SEED_ADMIN: ci_admin_pass
+      SPRING_PROFILES_ACTIVE: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+
+      - name: Run backend tests
+        working-directory: backend
+        run: mvn -B test
+
+  frontend:
+    name: Frontend — Node 20
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm install --legacy-peer-deps
+
+      - name: Build
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: http://localhost:8080
+        run: npm run build

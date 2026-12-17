@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: sunwai-backend
+
+  # Database — all values come from environment variables only
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sunwai}
+    username: ${DB_USERNAME:sunwai_user}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+
+  # Flyway — migrations in src/main/resources/db/migration
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+server:
+  port: 8080
+
+# Actuator — only health endpoint exposed
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+# Application-level config — all from environment variables
+sunwai:
+  cors:
+    # Comma-separated allowed origins, e.g. http://localhost:5173,http://192.168.1.x:5173
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  security:
+    lockout-minutes: ${LOCKOUT_MINUTES:15}
+  encryption:
+    # 32-byte base64 key — never logged or stored in DB
+    key: ${ENCRYPTION_KEY:}
+
+logging:
+  level:
+    root: INFO
+    com.sunwai: INFO
+    # Never log sensitive data — keep these at INFO or higher
+    org.springframework.security: WARN
