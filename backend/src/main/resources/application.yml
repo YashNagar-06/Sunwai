@@ -37,6 +37,17 @@ management:
     health:
       show-details: never
 
+# Application-level config — all from environment variables
+sunwai:
+  cors:
+    # Comma-separated allowed origins, e.g. http://localhost:5173,http://192.168.1.x:5173
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  security:
+    lockout-minutes: ${LOCKOUT_MINUTES:15}
+  encryption:
+    # 32-byte base64 key — never logged or stored in DB
+    key: ${ENCRYPTION_KEY:}
+
 logging:
   level:
     root: INFO
