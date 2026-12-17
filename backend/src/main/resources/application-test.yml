@@ -1,0 +1,8 @@
+# Test profile — used in CI and local tests
+# DB values come from environment variables set by the CI workflow
+spring:
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
