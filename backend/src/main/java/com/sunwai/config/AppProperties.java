@@ -28,7 +28,10 @@ public class AppProperties {
         public String getAllowedOrigins() { return allowedOrigins; }
         public void setAllowedOrigins(String allowedOrigins) { this.allowedOrigins = allowedOrigins; }
         public String[] getAllowedOriginsArray() {
-            return allowedOrigins.split(",");
+            return java.util.Arrays.stream(allowedOrigins.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .toArray(String[]::new);
         }
     }
 

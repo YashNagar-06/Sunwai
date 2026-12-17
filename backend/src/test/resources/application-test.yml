@@ -14,7 +14,14 @@ spring:
         dialect: org.hibernate.dialect.H2Dialect
 
   flyway:
-    enabled: false   # schema created by Hibernate in tests
+    enabled: false
+
+server:
+  servlet:
+    session:
+      cookie:
+        same-site: strict
+        http-only: true
 
 sunwai:
   cors:
@@ -22,7 +29,6 @@ sunwai:
   security:
     lockout-minutes: 15
   encryption:
-    # 32-byte base64 key for tests — NOT a real production key
     key: dGVzdGtleV90ZXN0a2V5X3Rlc3RrZXlfdGVzdGtleV8=
 
 logging:

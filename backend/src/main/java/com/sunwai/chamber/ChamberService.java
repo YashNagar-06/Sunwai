@@ -35,6 +35,12 @@ public class ChamberService {
         var complaint = complaintRepository.findByReferenceNo(referenceNo)
                 .orElseThrow(() -> new ChamberException("Invalid codes"));
 
+        // Reject closed/resolved cases — reporter cannot re-enter after closure
+        String status = complaint.getStatus();
+        if ("CLOSED".equals(status) || "RESOLVED".equals(status)) {
+            throw new ChamberException("Invalid codes");
+        }
+
         if (!passwordEncoder.matches(statusCode, complaint.getStatusCodeHash())) {
             throw new ChamberException("Invalid codes");
         }

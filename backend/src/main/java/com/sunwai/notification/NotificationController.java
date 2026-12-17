@@ -1,8 +1,10 @@
 package com.sunwai.notification;
 
-import jakarta.servlet.http.HttpSession;
+import com.sunwai.auth.SunwaiUserDetails;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -12,6 +14,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/notifications")
+@PreAuthorize("hasAuthority('COMMITTEE')")
 public class NotificationController {
 
     private final NotificationService notificationService;
@@ -19,15 +22,22 @@ public class NotificationController {
 
     public NotificationController(NotificationService notificationService,
                                    NotificationRepository notificationRepository) {
-        this.notificationService = notificationService;
+        this.notificationService    = notificationService;
         this.notificationRepository = notificationRepository;
     }
 
-    /** SSE stream — COMMITTEE role only. */
+    /**
+     * SSE stream — COMMITTEE role only.
+     * Uses the authenticated username as emitter key so each member
+     * gets their own independent SSE connection.
+     */
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter stream(HttpSession session) {
-        String username = (String) session.getAttribute("displayName");
-        return notificationService.subscribe(username != null ? username : "unknown");
+    public SseEmitter stream(Authentication authentication) {
+        SunwaiUserDetails ud = (SunwaiUserDetails) authentication.getPrincipal();
+        // Key: userId ensures each committee member has a unique slot —
+        // multiple logins for the same user replace the previous emitter,
+        // but do not stomp on other users.
+        return notificationService.subscribe(String.valueOf(ud.getUserId()));
     }
 
     /** Unread notifications for COMMITTEE. */

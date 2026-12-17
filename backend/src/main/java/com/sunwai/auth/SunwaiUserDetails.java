@@ -33,7 +33,7 @@ public class SunwaiUserDetails implements UserDetails {
     public SunwaiUserDetails(User user) {
         this.userId       = user.getId();
         this.username     = user.getUsername();
-        this.passwordHash = user.getPasswordHash();
+        this.passwordHash = null; // never retained after authentication is established
         this.role         = user.getRole().toUpperCase();
         this.displayName  = user.getDisplayName();
         this.active       = user.isActive();
